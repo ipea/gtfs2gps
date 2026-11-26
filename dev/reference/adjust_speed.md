@@ -92,7 +92,7 @@ poa <- read_gtfs(system.file("extdata/poa.zip", package="gtfs2gps")) |>
   gtfstools::filter_by_shape_id("T2-1") |>
   gtfstools::filter_by_weekday(c("monday", "wednesday")) |>
   filter_single_trip()
-#> Unzipped the following files to /tmp/RtmpkG8Usr/gtfsio:
+#> Unzipped the following files to /tmp/RtmpU44azl/gtfsio:
 #>   * agency.txt
 #>   * calendar.txt
 #>   * routes.txt
@@ -111,10 +111,10 @@ poa <- read_gtfs(system.file("extdata/poa.zip", package="gtfs2gps")) |>
 poa_gps <- gtfs2gps(poa)
 #> ℹ Converting shapes to sf objects
 #> Using 2 threads
-#> ✔ Converting shapes to sf objects [46ms]
+#> ✔ Converting shapes to sf objects [56ms]
 #> 
 #> ℹ Processing the data
-#> ✔ Processing the data [49ms]
+#> ✔ Processing the data [59ms]
 #> 
 poa_gps_new <- adjust_speed(poa_gps)
 #> Warning: `adjust_speed()` is deprecated and will be removed in a future version.

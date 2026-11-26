@@ -24,7 +24,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/ipea/gtfs2gps/blob/master/inst/CITATION)
+[`inst/CITATION`](https://github.com/ipea/gtfs2gps/blob/v3.0-0/inst/CITATION)
 
 Pereira R, Andrade P, Vieira J (2023). “Exploring the time geography of
 public transport networks with the gtfs2gps package.” *Journal of
