@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gtfs2gps</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.1-4.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">3.0-0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,11 +38,14 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/ipea/gtfs2gps/blob/v3.0-0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/ipea/gtfs2gps/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="3.0-0" id="gtfs2gps-v30-0">gtfs2gps v3.0-0<a class="anchor" aria-label="anchor" href="#gtfs2gps-v30-0"></a></h2>
+<h2 class="pkg-version" data-toc-text="development version" id="gtfs2gps-development-version">gtfs2gps (development version)<a class="anchor" aria-label="anchor" href="#gtfs2gps-development-version"></a></h2>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="3.0-0" id="gtfs2gps-v30-0">gtfs2gps v3.0-0<a class="anchor" aria-label="anchor" href="#gtfs2gps-v30-0"></a></h2><p class="text-muted">CRAN release: 2026-11-26</p>
 <ul><li>Breaking changes
 <ul><li>Parallelization: <code><a href="../reference/gtfs2gps.html">gtfs2gps()</a></code> no longer uses {future} workers or <code>future::plan()</code>. The compiled step runs in <code>ncores</code> threads (OpenMP): the default is 2 and <code>ncores = Inf</code> uses all threads (<code><a href="https://rdrr.io/pkg/data.table/man/openmp-utils.html" class="external-link">data.table::getDTthreads()</a></code>). <code>parallel</code> and <code>strategy</code> are deprecated and ignored: use <code>ncores = 1</code> to run sequentially. This also fixes the “globals exceed the maximum allowed size” error (<a href="https://github.com/ipea/gtfs2gps/issues/277" class="external-link">#277</a>).</li>
 <li>Stops are located with <code><a href="https://ipea.github.io/gtfstools/reference/interpolate_shape_dist_traveled.html" class="external-link">gtfstools::interpolate_shape_dist_traveled()</a></code>, in <code>stop_sequence</code> order, then placed at the nearest generated point of the shape. Stop placement no longer uses a search radius based on <code>spatial_resolution</code>, so stop patterns are no longer dropped because a stop is far from the shape. <code>dist</code>, <code>cumdist</code> and <code>speed</code> are about 0.11% smaller (spherical distances). snap_method is deprecated and ignored.</li>

@@ -35,7 +35,7 @@ srtmfile <- system.file("extdata/fortaleza-srtm.tif", package = "gtfs2gps")
 gtfs <- read_gtfs(fortaleza) |>
   gtfstools::filter_by_shape_id("shape836-I") |>
   filter_single_trip()
-#> Unzipped the following files to /tmp/RtmpU44azl/gtfsio:
+#> Unzipped the following files to /tmp/RtmpT6AhW8/gtfsio:
 #>   * agency.txt
 #>   * calendar.txt
 #>   * routes.txt

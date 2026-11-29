@@ -1,6 +1,10 @@
 # Changelog
 
+## gtfs2gps (development version)
+
 ## gtfs2gps v3.0-0
+
+CRAN release: 2026-11-26
 
 - Breaking changes
   - Parallelization:

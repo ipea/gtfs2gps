@@ -55,7 +55,7 @@ The GTFS data, invisibly.
 poa <- read_gtfs(system.file("extdata/poa.zip", package = "gtfs2gps")) |>
   gtfstools::filter_by_shape_id("T2-1") |>
   filter_single_trip()
-#> Unzipped the following files to /tmp/RtmpU44azl/gtfsio:
+#> Unzipped the following files to /tmp/RtmpT6AhW8/gtfsio:
 #>   * agency.txt
 #>   * calendar.txt
 #>   * routes.txt
@@ -73,7 +73,7 @@ poa <- read_gtfs(system.file("extdata/poa.zip", package = "gtfs2gps")) |>
 
 # write GTFS data into a zip file
 write_gtfs(poa, paste0(tempdir(), "/mypoa.zip"))
-#> Writing text files to /tmp/RtmpU44azl/gtfsio1eda56db6cf6
+#> Writing text files to /tmp/RtmpT6AhW8/gtfsio1e6725acc955
 #>   - Writing agency.txt
 #>   - Writing calendar.txt
 #>   - Writing routes.txt
@@ -81,5 +81,5 @@ write_gtfs(poa, paste0(tempdir(), "/mypoa.zip"))
 #>   - Writing stop_times.txt
 #>   - Writing stops.txt
 #>   - Writing trips.txt
-#> GTFS object successfully zipped to /tmp/RtmpU44azl/mypoa.zip
+#> GTFS object successfully zipped to /tmp/RtmpT6AhW8/mypoa.zip
 ```
