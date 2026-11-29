@@ -14,11 +14,20 @@ gps_as_sflinestring(gps)
 
 - gps:
 
-  A data.table with timestamp data.
+  A GPS data.table created with
+  [`gtfs2gps`](https://ipea.github.io/gtfs2gps/reference/gtfs2gps.md),
+  or the path of a .txt file written by
+  `gtfs2gps(filepath = , compress = FALSE)`.
 
 ## Value
 
-A simple feature (sf) object with LineString data.
+A simple feature (sf) object in CRS 4326 with one LineString per
+interval between consecutive stops of each trip. Besides columns of
+`gps` taken from the segment's first point (such as `shape_id`,
+`trip_id` and `trip_number`), it has `from_stop_id` and `to_stop_id`
+("-" before the first and after the last stop), `from_timestamp` and
+`to_timestamp` (`ITime`), and the `speed` (km/h), `dist` and `cumdist`
+(m) and `cumtime` (s) of each segment.
 
 ## Examples
 
@@ -26,7 +35,7 @@ A simple feature (sf) object with LineString data.
 library(gtfs2gps)
 
 poa <- read_gtfs(system.file("extdata/poa.zip", package = "gtfs2gps"))
-#> Unzipped the following files to /tmp/Rtmppl8S8P/gtfsio:
+#> Unzipped the following files to /tmp/RtmpL1LF2I/gtfsio:
 #>   * agency.txt
 #>   * calendar.txt
 #>   * routes.txt
@@ -45,12 +54,13 @@ poa_subset <- gtfstools::filter_by_shape_id(poa, c("T2-1", "A141-1")) |>
   filter_single_trip()
 
 poa_gps <- gtfs2gps(poa_subset)
-#> Converting shapes to sf objects
-#> Using 3 CPU cores
-#> Processing the data
-#> Warning: UNRELIABLE VALUE: Future (<unnamed-2>) unexpectedly generated random numbers without specifying argument 'seed'. There is a risk that those random numbers are not statistically sound and the overall results might be invalid. To fix this, specify 'seed=TRUE'. This ensures that proper, parallel-safe random numbers are produced. To disable this check, use 'seed=NULL', or set option 'future.rng.onMisuse' to "ignore". [future <unnamed-2> (d78cb0e9cb32578122748d2cbf354b2d-2); on d78cb0e9cb32578122748d2cbf354b2d@runnervma94yk<6798>]
-#> Warning: UNRELIABLE VALUE: Future (<unnamed-3>) unexpectedly generated random numbers without specifying argument 'seed'. There is a risk that those random numbers are not statistically sound and the overall results might be invalid. To fix this, specify 'seed=TRUE'. This ensures that proper, parallel-safe random numbers are produced. To disable this check, use 'seed=NULL', or set option 'future.rng.onMisuse' to "ignore". [future <unnamed-3> (d78cb0e9cb32578122748d2cbf354b2d-3); on d78cb0e9cb32578122748d2cbf354b2d@runnervma94yk<6798>]
-#> Some 'speed' values are NA in the returned data.
+#> ℹ Converting shapes to sf objects
+#> Using 2 threads
+#> ✔ Converting shapes to sf objects [16ms]
+#> 
+#> ℹ Processing the data
+#> ✔ Processing the data [28ms]
+#> 
 
 poa_gps_sf <- gps_as_sflinestring(poa_gps)
 ```

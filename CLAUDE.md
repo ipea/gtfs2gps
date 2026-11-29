@@ -4,12 +4,12 @@
 format into GPS-like records: one `data.table` row per vehicle position,
 with timestamps, distances and speeds interpolated along each trip’s
 shape at a given spatial resolution. It also converts GTFS and GPS data
-to `sf`. Built on `data.table`, `sf`/`sfheaders`, Rcpp, and
-`future`/`furrr` for parallelism; GTFS reading/writing and filtering are
-delegated to {gtfstools}. Published on CRAN; developed by Ipea
-(ipeaGIT). Maintainer (cre): Pedro R. Andrade; authors include Rafael H.
-M. Pereira and Joao Bazzo. License MIT. Docs:
-<https://ipeagit.github.io/gtfs2gps/>. Default branch: `master`.
+to `sf`. Built on `data.table`, `sf`/`sfheaders`, and C++ via cpp11
+(OpenMP threads for parallelism); GTFS reading/writing and filtering are
+delegated to {gtfstools}. Published on CRAN; developed by Ipea (GitHub
+org `ipea`). Maintainer (cre): Pedro R. Andrade; authors include Rafael
+H. M. Pereira and Joao Bazzo. License MIT. Docs:
+<https://ipea.github.io/gtfs2gps/>. Default branch: `master`.
 
 ------------------------------------------------------------------------
 
@@ -26,9 +26,9 @@ M. Pereira and Joao Bazzo. License MIT. Docs:
   ([`data.table::copy()`](https://rdrr.io/pkg/data.table/man/copy.html),
   or an explicit `clone` argument).
 - **Parallel = sequential.**
-  [`gtfs2gps()`](https://ipeagit.github.io/gtfs2gps/reference/gtfs2gps.md)
-  must give the same result with `parallel = TRUE` and
-  `parallel = FALSE`.
+  [`gtfs2gps()`](https://ipea.github.io/gtfs2gps/reference/gtfs2gps.md)
+  must give the same result with `ncores = 1` and `ncores = 2` (or any
+  number of threads).
 - **CRAN-ready at all times.** `R CMD check --as-cran`: 0 errors, 0
   warnings. Tests run on CRAN: ≤ 2 cores, write only to
   [`tempdir()`](https://rdrr.io/r/base/tempfile.html).
@@ -52,9 +52,9 @@ M. Pereira and Joao Bazzo. License MIT. Docs:
   editing.
 
 Conventions are in
-[`.claude/rules/r-package-conventions.md`](https://ipeagit.github.io/gtfs2gps/.claude/rules/r-package-conventions.md);
+[`.claude/rules/r-package-conventions.md`](https://ipea.github.io/gtfs2gps/.claude/rules/r-package-conventions.md);
 gates are in
-[`.claude/rules/quality-gates.md`](https://ipeagit.github.io/gtfs2gps/.claude/rules/quality-gates.md).
+[`.claude/rules/quality-gates.md`](https://ipea.github.io/gtfs2gps/.claude/rules/quality-gates.md).
 
 ------------------------------------------------------------------------
 
@@ -63,17 +63,16 @@ gates are in
     gtfs2gps/
     ├── DESCRIPTION, NAMESPACE        # NAMESPACE is roxygen-generated; never hand-edit
     ├── R/
-    │   ├── gtfs2gps.R                # core: per-shape corefun() run via furrr::future_map
-    │   ├── mod_updates.R             # internal: per-trip / frequency expansion (update_freq, update_dt)
+    │   ├── gtfs2gps.R                # gtfs2gps(): checks, feed clean-up, files, messages
     │   ├── read_gtfs.R, write_gtfs.R # thin wrappers around gtfstools
     │   ├── filter_gtfs.R             # filter_single_trip, filter_valid_stop_times, remove_invalid
     │   ├── adjust_speed.R, adjust_arrival_departure.R, append_height.R
     │   ├── gps_as_sfpoints.R, gps_as_sflinestring.R, gtfs_as_sf.R, simplify_shapes.R
     │   ├── test_gtfs_freq.R          # "frequency" vs "simple" feed
-    │   ├── utils.R                   # @importFrom, globalVariables, time helpers
-    │   ├── zzz.R                     # .onLoad / .onAttach
-    │   └── RcppExports.R             # generated; never hand-edit
-    ├── src/                          # Rcpp: snap_points.cpp, distance_calcs.cpp (+ generated RcppExports.cpp)
+    │   ├── utils.R                   # feed_to_gps() (all shapes in one pass), time and rounding helpers
+    │   ├── zzz.R                     # .onAttach, @importFrom, globalVariables
+    │   └── cpp11.R                   # generated; never hand-edit
+    ├── src/                          # cpp11: expand_pattern.cpp (trips → GPS points; R reference in tests/testthat/helper-update-dt.R) (+ generated cpp11.cpp)
     ├── tests/testthat/               # test_<function>.R (underscore); suite also runs on CRAN
     ├── inst/extdata/                 # fixtures: poa.zip, saopaulo.zip (frequencies), fortaleza.zip (+ srtm.tif), berlin.zip, warsaw.zip
     ├── vignettes/intro_to_gtfs2gps.Rmd
@@ -81,13 +80,14 @@ gates are in
     ├── NEWS.md                       # user-facing changelog
     ├── pkgdown/_pkgdown.yml
     ├── .github/workflows/            # R-CMD-check matrix, test-coverage, pkgdown
-    ├── demo/                         # shipped demos (poa, sp, fortaleza); still use %>% and dplyr
     └── prep_data/, tests_joao/, tests_rafa/   # maintainer scratch; Rbuildignored, don't edit unless asked
 
-Exports: `gtfs2gps` · `read_gtfs`/`write_gtfs` · `filter_single_trip`,
-`filter_valid_stop_times`, `remove_invalid` · `adjust_speed`,
-`adjust_arrival_departure`, `append_height` · `gps_as_sfpoints`,
-`gps_as_sflinestring`, `gtfs_shapes_as_sf`, `gtfs_stops_as_sf`.
+Exports: `gtfs2gps` · `read_gtfs`/`write_gtfs` · `filter_single_trip` ·
+`append_height` · `gps_as_sfpoints`, `gps_as_sflinestring` · deprecated
+(listed under “Deprecated” in pkgdown): `filter_valid_stop_times`,
+`remove_invalid`, `gtfs_shapes_as_sf`, `gtfs_stops_as_sf` (warn on every
+call; internal body: `shapes_as_sf()`), and `adjust_arrival_departure`,
+`adjust_speed` (warn once per session; internal bodies `*_internal()`).
 
 Local-only workflow files (gitignored and Rbuildignored): `MEMORY.md`,
 `quality_reports/`, `templates/`, and everything in `.claude/` except
@@ -100,8 +100,8 @@ Local-only workflow files (gitignored and Rbuildignored): `MEMORY.md`,
 ``` r
 
 devtools::load_all()
-devtools::document()                         # regenerate man/, NAMESPACE, RcppExports
-devtools::test()                             # full suite (slow: parallel gtfs2gps)
+devtools::document()                         # regenerate man/, NAMESPACE, cpp11 registration
+devtools::test()                             # full suite (slow)
 devtools::test(filter = "adjust_speed")      # matches tests/testthat/test_adjust_speed.R
 devtools::check(args = "--as-cran")          # ~5 min; run in background
 pkgdown::build_site()
@@ -111,9 +111,11 @@ covr::package_coverage()
 - Compiled code needs a toolchain (Rtools on Windows).
   `core.autocrlf=true` here, so regenerated files can show
   line-ending-only diffs: check drift with `git diff`, not `git status`.
-- [`gtfs2gps()`](https://ipeagit.github.io/gtfs2gps/reference/gtfs2gps.md)
-  defaults to `parallel = TRUE` with `availableCores() - 1` workers; for
-  quick local checks pass `parallel = FALSE`.
+- [`gtfs2gps()`](https://ipea.github.io/gtfs2gps/reference/gtfs2gps.md)
+  runs the C++ expansion in `ncores` threads (default 2; `Inf` =
+  [`data.table::getDTthreads()`](https://rdrr.io/pkg/data.table/man/openmp-utils.html));
+  `parallel` and `strategy` are deprecated. The furrr/future worker
+  sessions were removed on 2026-10-29: they were slower than sequential.
 
 ------------------------------------------------------------------------
 
@@ -121,7 +123,7 @@ covr::package_coverage()
 
 | Checkpoint | Must hold |
 |----|----|
-| Commit | `document()` produces no content drift (`git diff`, incl. RcppExports); tests for touched functions pass; parallel/sequential parity if the worker path changed; `NEWS.md` entry for user-facing changes |
+| Commit | `document()` produces no content drift (`git diff`, incl. cpp11.R/cpp11.cpp); tests for touched functions pass; parallel/sequential parity if the worker path changed; `NEWS.md` entry for user-facing changes |
 | PR | Full `test()` passes; `check(--as-cran)` gives 0 errors / 0 warnings, NOTEs triaged; review loop converged; `r-package-reviewer` 0 CRITICAL/MAJOR |
 | Release | `/g2g-package-check`; win-builder + rhub; reverse-dependency check; compatibility with current {gtfstools}; `cran-comments.md` updated |
 
@@ -168,4 +170,4 @@ project rules win.
 
 No commits, pushes, PRs, merges, version bumps or `.github/workflows/`
 changes without an explicit request. Never hand-edit generated files
-(`NAMESPACE`, `man/*.Rd`, `R/RcppExports.R`, `src/RcppExports.cpp`).
+(`NAMESPACE`, `man/*.Rd`, `R/cpp11.R`, `src/cpp11.cpp`).

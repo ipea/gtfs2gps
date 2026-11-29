@@ -4,8 +4,9 @@ Read files of a zipped GTFS feed and load them to memory as a list of
 data.tables. It will load the following files: "shapes.txt",
 "stop_times.txt", "stops.txt", "trips.txt", "agency.txt",
 "calendar.txt", "routes.txt", and "frequencies.txt", with this last four
-being optional. If one of the mandatory files does not exit, this
-function will stop with an error message.
+being optional. If one of the mandatory files is missing or empty, this
+function raises an error of class `gtfs2gps_empty_file_error`. An empty
+"frequencies.txt" is dropped.
 
 ## Usage
 
@@ -22,7 +23,7 @@ read_gtfs(gtfszip, quiet = FALSE)
 - quiet:
 
   A logical. Whether to hide log messages and progress bars. Defaults to
-  \`FALSE\`.
+  `FALSE`.
 
 ## Value
 
@@ -33,7 +34,7 @@ file name.
 
 ``` r
 poa <- read_gtfs(system.file("extdata/poa.zip", package = "gtfs2gps"))
-#> Unzipped the following files to /tmp/Rtmppl8S8P/gtfsio:
+#> Unzipped the following files to /tmp/RtmpL1LF2I/gtfsio:
 #>   * agency.txt
 #>   * calendar.txt
 #>   * routes.txt

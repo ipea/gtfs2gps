@@ -6,7 +6,7 @@ Total
 downloads](https://cranlogs.r-pkg.org/badges/grand-total/gtfs2gps?color=blue)](https://CRAN.R-project.org/package=gtfs2gps)
 [![R-CMD-check](https://github.com/ipea/gtfs2gps/workflows/R-CMD-check/badge.svg)](https://github.com/ipea/gtfs2gps/actions)
 [![Codecov test
-coverage](https://codecov.io/gh/ipeaGIT/gtfs2gps/branch/master/graph/badge.svg)](https://codecov.io/gh/ipeaGIT/gtfs2gps?branch=master)
+coverage](https://codecov.io/gh/ipea/gtfs2gps/branch/master/graph/badge.svg)](https://app.codecov.io/gh/ipea/gtfs2gps?branch=master)
 [![Paper](https://img.shields.io/badge/DOI-10.1007%2Fs10109--022--00400--x-blue)](https://link.springer.com/article/10.1007/s10109-022-00400-x)
 
 **gtfs2gps** is an R package that converts public transportation data in
@@ -18,12 +18,11 @@ The core function of the package takes a `GTFS.zip` file and
 interpolates the space-time position of each vehicle in each trip
 considering the network distance and average speed between stops. The
 output is a `data.table` where each row represents the timestamp of each
-vehicle at a given spatial resolution. The package also has some
-functions to subset GTFS data in time and space and to convert both
-representations to [simple
-feature](https://CRAN.R-project.org/package=sf) format. More information
-about the methods used in the package can be found in this
-[preprint](https://osf.io/preprints/socarxiv/qydr6/).
+vehicle at a given spatial resolution. The package also has functions to
+post-process these GPS records, for example converting them to [simple
+feature](https://CRAN.R-project.org/package=sf) format. The methods used
+in the package are described in [Pereira, Andrade & Vieira
+(2023)](https://doi.org/10.1007/s10109-022-00400-x).
 
 ### Installation
 
@@ -51,7 +50,7 @@ Applied Economic Research (Ipea) with collaboration from the National
 Institute for Space Research (INPE), both from Brazil. You can cite this
 package as:
 
-- Pereira, R. H. M., Andrade, P. R., & Vieira, J. P. B. (2022).
+- Pereira, R. H. M., Andrade, P. R., & Vieira, J. P. B. (2023).
   Exploring the time geography of public transport networks with the
   gtfs2gps package. *Journal of Geographical Systems*.
   <https://doi.org/10.1007/s10109-022-00400-x>
