@@ -1,5 +1,7 @@
 # log history of gtfs2gps package development
 
+# gtfs2gps (development version)
+
 # gtfs2gps v3.0-0
 
 * Breaking changes
